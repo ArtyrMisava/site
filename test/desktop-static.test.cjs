@@ -29,6 +29,8 @@ test('настольная оболочка использует изолиро�
 
 test('конфигурация создаёт переносное Windows-приложение без прав администратора', () => {
   const packageJson = JSON.parse(text('package.json'));
+  const builder = text('BUILD_DESKTOP_WINDOWS.bat');
+  const npmBootstrap = text('scripts/prepare-portable-npm.cjs');
   assert.equal(packageJson.main, 'desktop/main.cjs');
   assert.equal(packageJson.build.appId, 'ru.dus.offlinemap');
   assert.equal(packageJson.build.win.requestedExecutionLevel, 'asInvoker');
@@ -36,4 +38,9 @@ test('конфигурация создаёт переносное Windows-пр�
   assert.deepEqual(packageJson.build.win.target[0].arch, ['x64']);
   assert.match(packageJson.build.win.artifactName, /portable/);
   assert.ok(fs.existsSync(path.join(root, 'desktop/assets/icon.ico')));
+  assert.match(builder, /runtime\\node\.exe/);
+  assert.match(builder, /prepare-portable-npm\.cjs/);
+  assert.match(builder, /Ничего устанавливать в Windows вручную не требуется/);
+  assert.match(npmBootstrap, /registry\.npmjs\.org/);
+  assert.match(npmBootstrap, /createHash\('sha512'\)/);
 });
