@@ -83,7 +83,8 @@ echo.
 echo Контрольная сумма:
 echo %DUS_EXE%.sha256.txt
 echo.
-pause
+echo Нажмите любую клавишу, чтобы закрыть окно...
+pause >nul
 exit /b 0
 
 :source_error
@@ -116,7 +117,8 @@ echo Причина указана выше. Исходные данные и si
 
 :failed
 echo.
-pause
+echo Нажмите любую клавишу, чтобы закрыть окно...
+pause >nul
 exit /b 1
 
 :run_npm
