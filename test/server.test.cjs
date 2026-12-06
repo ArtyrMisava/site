@@ -36,6 +36,7 @@ test('локальный сервер раздаёт приложение и с�
       'lokus-admin-credentials-v1': JSON.stringify({ username: 'admin', pinHash: 'hash' }),
       'lokus-map-items-v1': JSON.stringify([{ id: 'point-1' }]),
       'dus-frontline-layer-v1': JSON.stringify({ segments: [[[1, 2], [3, 4]]] }),
+      'dus-map-base-layer-v1': 'satellite',
       'dus-color-theme-v1': 'dark',
       'unknown-key': 'must not be saved',
     };
@@ -50,6 +51,7 @@ test('локальный сервер раздаёт приложение и с�
     assert.equal(stored.initialized, true);
     assert.equal(stored.entries['lokus-map-items-v1'], entries['lokus-map-items-v1']);
     assert.equal(stored.entries['dus-frontline-layer-v1'], entries['dus-frontline-layer-v1']);
+    assert.equal(stored.entries['dus-map-base-layer-v1'], 'satellite');
     assert.equal(stored.entries['dus-color-theme-v1'], 'dark');
     assert.equal(stored.entries['unknown-key'], undefined);
   } finally {
@@ -61,6 +63,7 @@ test('локальный сервер раздаёт приложение и с�
   assert.equal(state.entries['lokus-admin-credentials-v1'], undefined);
   assert.match(state.entries['lokus-map-items-v1'], /point-1/);
   assert.match(state.entries['dus-frontline-layer-v1'], /segments/);
+  assert.equal(state.entries['dus-map-base-layer-v1'], 'satellite');
   assert.equal(state.entries['dus-color-theme-v1'], 'dark');
   fs.rmSync(directory, { recursive: true, force: true });
 });

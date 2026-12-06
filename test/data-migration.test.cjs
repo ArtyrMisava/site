@@ -30,6 +30,7 @@ test('перенос находит site-data, объединяет раздел
       entries: {
         'lokus-map-items-v1': oldItems,
         'dus-map-layer-mode-v1': 'maximum',
+        'dus-map-base-layer-v1': 'satellite',
         'dus-color-theme-v1': 'dark',
       },
     });
@@ -54,6 +55,7 @@ test('перенос находит site-data, объединяет раздел
     assert.match(plan.descriptions.join(' | '), /объекты карты — 2/);
     assert.equal(plan.mergedEntries['lokus-map-items-v1'], oldItems);
     assert.equal(plan.mergedEntries['dus-frontline-layer-v1'], currentFrontline);
+    assert.equal(plan.mergedEntries['dus-map-base-layer-v1'], 'satellite');
     assert.equal(plan.mergedEntries['dus-color-theme-v1'], 'dark');
 
     const backupPath = applyMigration({
@@ -68,6 +70,7 @@ test('перенос находит site-data, объединяет раздел
     const migrated = readState(currentStatePath).state.entries;
     assert.equal(migrated['lokus-map-items-v1'], oldItems);
     assert.equal(migrated['dus-frontline-layer-v1'], currentFrontline);
+    assert.equal(migrated['dus-map-base-layer-v1'], 'satellite');
     assert.equal(migrated['dus-color-theme-v1'], 'dark');
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });

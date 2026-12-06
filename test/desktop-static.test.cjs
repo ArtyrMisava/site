@@ -27,20 +27,55 @@ test('настольная оболочка использует изолиро�
   assert.doesNotMatch(preload, /require\(['"]node:/);
 });
 
-test('конфигурация создаёт переносное Windows-приложение без прав администратора', () => {
+test('конфигурация создаёт Windows-установщик и переносную версию без прав администратора', () => {
   const packageJson = JSON.parse(text('package.json'));
   const builder = text('BUILD_DESKTOP_WINDOWS.bat');
   const npmBootstrap = text('scripts/prepare-portable-npm.cjs');
+  const winTargets = packageJson.build.win.target;
   assert.equal(packageJson.main, 'desktop/main.cjs');
   assert.equal(packageJson.build.appId, 'ru.dus.offlinemap');
   assert.equal(packageJson.build.win.requestedExecutionLevel, 'asInvoker');
-  assert.equal(packageJson.build.win.target[0].target, 'portable');
-  assert.deepEqual(packageJson.build.win.target[0].arch, ['x64']);
-  assert.match(packageJson.build.win.artifactName, /portable/);
+  assert.deepEqual(winTargets.map(({ target }) => target), ['nsis', 'portable']);
+  assert.ok(winTargets.every(({ arch }) => JSON.stringify(arch) === JSON.stringify(['x64'])));
+  assert.equal(packageJson.build.nsis.oneClick, false);
+  assert.equal(packageJson.build.nsis.perMachine, false);
+  assert.equal(packageJson.build.nsis.allowElevation, false);
+  assert.equal(packageJson.build.nsis.allowToChangeInstallationDirectory, true);
+  assert.equal(packageJson.build.nsis.createDesktopShortcut, 'always');
+  assert.equal(packageJson.build.nsis.shortcutName, 'ДУС');
+  assert.equal(packageJson.build.nsis.deleteAppDataOnUninstall, false);
+  assert.match(packageJson.build.nsis.artifactName, /setup/);
+  assert.match(packageJson.build.portable.artifactName, /portable/);
   assert.ok(fs.existsSync(path.join(root, 'desktop/assets/icon.ico')));
+  assert.ok(fs.existsSync(path.join(root, 'desktop/assets/installer-sidebar.bmp')));
   assert.match(builder, /runtime\\node\.exe/);
   assert.match(builder, /prepare-portable-npm\.cjs/);
-  assert.match(builder, /Ничего устанавливать в Windows вручную не требуется/);
+  assert.match(builder, /DUS-\*-setup\.exe/);
+  assert.match(builder, /DUS-\*-portable\.exe/);
+  assert.match(builder, /Node\.js, npm и PowerShell вручную устанавливать не требуется/);
   assert.match(npmBootstrap, /registry\.npmjs\.org/);
   assert.match(npmBootstrap, /createHash\('sha512'\)/);
+});
+
+test('установленная версия хранит рабочие данные вне удаляемого каталога приложения', () => {
+  const main = text('desktop/main.cjs');
+  assert.match(main, /const isPortableBuild =/);
+  assert.match(main, /app\.getPath\('documents'\), 'ДУС', 'site-data'/);
+  assert.match(main, /adjacentState/);
+});
+
+test('локальная карта содержит автономную спутниковую подложку и атрибуцию', () => {
+  const layers = text('src/mapLayers.ts');
+  const mapView = text('src/components/MapView.tsx');
+  const satelliteDirectory = path.join(root, 'public/maps/satellite/tiles');
+  const manifest = JSON.parse(text('public/maps/satellite/tiles/manifest.json'));
+  assert.match(layers, /MapBaseLayer = 'scheme' \| 'satellite'/);
+  assert.match(mapView, /maps\/satellite\/tiles/);
+  assert.match(mapView, /FreeTiler\.com/);
+  assert.match(mapView, /NASA Earth Observatory/);
+  assert.equal(manifest.tileCount, 540);
+  assert.equal(manifest.maxNativeZoom, 3);
+  assert.ok(fs.existsSync(path.join(satelliteDirectory, '3/0/-16.webp')));
+  assert.ok(fs.existsSync(path.join(root, 'public/maps/SATELLITE_DATA_RU.txt')));
+  assert.ok(fs.existsSync(path.join(root, 'scripts/generate-satellite-tiles.py')));
 });

@@ -1364,6 +1364,10 @@ button:disabled {
   transform: translateZ(0);
 }
 
+.company-map .satellite-map-tiles {
+  filter: brightness(1.07) contrast(1.1) saturate(1.12);
+}
+
 .map-geographic-labels {
   position: absolute;
   inset: 0 auto auto 0;
@@ -1970,8 +1974,12 @@ button:disabled {
   position: absolute;
   top: calc(100% + 7px);
   right: 0;
-  width: 290px;
+  width: 310px;
+  max-height: min(620px, calc(100dvh - 180px));
   padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgba(202, 207, 199, 0.96);
   border-radius: 14px;
   background: #fff;
@@ -2000,6 +2008,100 @@ button:disabled {
 .map-layer-menu-title span {
   color: #9da39e;
   font-size: 7.5px;
+}
+
+.map-base-layer-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 7px 0 3px;
+}
+
+.map-base-layer-options button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 7px;
+  border: 1px solid #e0e4de;
+  border-radius: 10px;
+  color: #59645e;
+  background: #f8f9f6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-base-layer-options button:hover {
+  border-color: #c8d3cc;
+  background: #f2f6f3;
+}
+
+.map-base-layer-options button.selected {
+  border-color: #a9c6b6;
+  color: #315f4b;
+  background: #edf6f0;
+  box-shadow: inset 0 0 0 1px rgba(63, 113, 87, 0.08);
+}
+
+.map-base-layer-options button > svg:last-child {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: #4e8067;
+}
+
+.map-base-layer-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  border-radius: 8px;
+  color: #61706a;
+  background: #e9ede9;
+}
+
+.map-base-layer-options button.selected .map-base-layer-icon {
+  color: #fff;
+  background: #4f7d65;
+}
+
+.map-base-layer-options button > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.map-base-layer-options strong {
+  font-size: 9px;
+  font-weight: 690;
+  white-space: nowrap;
+}
+
+.map-base-layer-options small {
+  margin-top: 3px;
+  overflow: hidden;
+  color: #939b95;
+  font-size: 7px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.satellite-layer-notice {
+  margin: 4px 3px 7px;
+  color: #8b938d;
+  font-size: 7px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.map-detail-layer-section {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #e7eae5;
 }
 
 .map-layer-menu > button {
@@ -2202,6 +2304,22 @@ button:disabled {
 .map-legend span {
   display: flex;
   align-items: center;
+}
+
+.map-source-attribution {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  z-index: 620;
+  max-width: calc(100% - 80px);
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: rgba(78, 88, 82, 0.84);
+  background: rgba(250, 250, 246, 0.78);
+  font-size: 7px;
+  line-height: 1.25;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
 }
 
 .legend-dot {
@@ -4815,6 +4933,10 @@ button:disabled {
   filter: brightness(.49) contrast(1.24) saturate(.82);
 }
 
+:root[data-theme="dark"] .company-map .satellite-map-tiles {
+  filter: brightness(.78) contrast(1.14) saturate(.86);
+}
+
 :root[data-theme="dark"] .marker-caption,
 :root[data-theme="dark"] .marker-location {
   border-color: rgba(142, 163, 153, 0.42);
@@ -4868,6 +4990,11 @@ button:disabled {
   backdrop-filter: blur(10px);
 }
 
+:root[data-theme="dark"] .map-source-attribution {
+  color: rgba(213, 225, 218, 0.84);
+  background: rgba(18, 27, 23, 0.78);
+}
+
 :root[data-theme="dark"] .map-controls button {
   border-color: #35413b;
   color: #bdc8c1;
@@ -4883,6 +5010,41 @@ button:disabled {
 :root[data-theme="dark"] .map-layer-menu > button.selected {
   color: #9ad0b4;
   background: #1d3428;
+}
+
+:root[data-theme="dark"] .map-base-layer-options button {
+  border-color: #35423b;
+  color: #b7c2bb;
+  background: #17211d;
+}
+
+:root[data-theme="dark"] .map-base-layer-options button:hover {
+  border-color: #4d5c54;
+  background: #232f29;
+}
+
+:root[data-theme="dark"] .map-base-layer-options button.selected {
+  border-color: #3f7058;
+  color: #9dd1b5;
+  background: #1b3227;
+}
+
+:root[data-theme="dark"] .map-base-layer-icon {
+  color: #aab6af;
+  background: #29342f;
+}
+
+:root[data-theme="dark"] .map-base-layer-options button.selected .map-base-layer-icon {
+  color: #fff;
+  background: #4c8267;
+}
+
+:root[data-theme="dark"] .map-detail-layer-section {
+  border-color: #344039;
+}
+
+:root[data-theme="dark"] .satellite-layer-notice {
+  color: #8f9b94;
 }
 
 :root[data-theme="dark"] .frontline-layer-toggle:hover:not(:disabled),

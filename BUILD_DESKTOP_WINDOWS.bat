@@ -10,8 +10,8 @@ echo ============================================================
 echo              Д У С - СБОРКА ПРИЛОЖЕНИЯ WINDOWS
 echo ============================================================
 echo.
-echo Будет создан переносной EXE без установки и прав администратора.
-echo Ничего устанавливать в Windows вручную не требуется.
+echo Будут созданы установщик с ярлыком и переносной EXE без прав администратора.
+echo Node.js, npm и PowerShell вручную устанавливать не требуется.
 echo Для первой сборки необходимо подключение к интернету.
 echo Готовое приложение работает полностью без интернета.
 echo.
@@ -59,29 +59,41 @@ call :run_npm run desktop:check
 if errorlevel 1 goto build_error
 
 echo.
-echo [4/5] Сборка переносного приложения Windows x64...
+echo [4/5] Сборка установщика и переносного приложения Windows x64...
+if exist "%~dp0build\desktop\DUS-*-setup.exe" del /q "%~dp0build\desktop\DUS-*-setup.exe" >nul 2>&1
+if exist "%~dp0build\desktop\DUS-*-portable.exe" del /q "%~dp0build\desktop\DUS-*-portable.exe" >nul 2>&1
 call :run_npm run desktop:pack:win
 if errorlevel 1 goto build_error
 
-set "DUS_EXE="
-for %%F in ("%~dp0build\desktop\DUS-*-portable.exe") do set "DUS_EXE=%%~fF"
-if not defined DUS_EXE goto build_error
-if not exist "%DUS_EXE%" goto build_error
+set "DUS_SETUP="
+set "DUS_PORTABLE="
+for %%F in ("%~dp0build\desktop\DUS-*-setup.exe") do set "DUS_SETUP=%%~fF"
+for %%F in ("%~dp0build\desktop\DUS-*-portable.exe") do set "DUS_PORTABLE=%%~fF"
+if not defined DUS_SETUP goto build_error
+if not defined DUS_PORTABLE goto build_error
+if not exist "%DUS_SETUP%" goto build_error
+if not exist "%DUS_PORTABLE%" goto build_error
 
 echo.
-echo [5/5] Создание контрольной суммы SHA-256...
-certutil -hashfile "%DUS_EXE%" SHA256 > "%DUS_EXE%.sha256.txt"
+echo [5/5] Создание контрольных сумм SHA-256...
+certutil -hashfile "%DUS_SETUP%" SHA256 > "%DUS_SETUP%.sha256.txt"
+if errorlevel 1 goto build_error
+certutil -hashfile "%DUS_PORTABLE%" SHA256 > "%DUS_PORTABLE%.sha256.txt"
 if errorlevel 1 goto build_error
 
 echo.
 echo ============================================================
 echo                     СБОРКА ЗАВЕРШЕНА
 echo ============================================================
-echo Готовое приложение:
-echo %DUS_EXE%
+echo Установщик с созданием ярлыка на рабочем столе:
+echo %DUS_SETUP%
 echo.
-echo Контрольная сумма:
-echo %DUS_EXE%.sha256.txt
+echo Переносная версия без установки:
+echo %DUS_PORTABLE%
+echo.
+echo Контрольные суммы:
+echo %DUS_SETUP%.sha256.txt
+echo %DUS_PORTABLE%.sha256.txt
 echo.
 echo Нажмите любую клавишу, чтобы закрыть окно...
 pause >nul

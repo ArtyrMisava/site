@@ -11,6 +11,7 @@ const ENTRY_LABELS = Object.freeze({
   'dus-map-coordinate-version': 'версия координат',
   'dus-map-view-link-v1': 'синхронизация окон карты',
   'dus-map-layer-mode-v1': 'режим детализации карты',
+  'dus-map-base-layer-v1': 'основа карты или спутник',
   'dus-frontline-layer-v1': 'линия боевого соприкосновения',
   'dus-color-theme-v1': 'цветовая тема',
 });
@@ -82,6 +83,7 @@ function entryIsCompatible(key, value) {
   if (key === 'dus-map-layer-mode-v1') {
     return ['auto', 'overview', 'detail', 'maximum'].includes(value);
   }
+  if (key === 'dus-map-base-layer-v1') return value === 'scheme' || value === 'satellite';
   if (key === 'dus-frontline-layer-v1') {
     return parsedJsonMatches(value, (parsed) => Boolean(parsed && typeof parsed === 'object'));
   }

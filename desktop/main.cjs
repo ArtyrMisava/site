@@ -38,13 +38,25 @@ function portableDirectory() {
 }
 
 const applicationDirectory = portableDirectory();
-const dataDirectory = path.join(applicationDirectory, 'site-data');
+const isPortableBuild = Boolean(process.env.PORTABLE_EXECUTABLE_DIR) || !app.isPackaged;
+const dataDirectory = isPortableBuild
+  ? path.join(applicationDirectory, 'site-data')
+  : path.join(app.getPath('documents'), 'ДУС', 'site-data');
 const statePath = path.join(dataDirectory, 'dus-data.json');
 const windowStatePath = path.join(dataDirectory, 'desktop-window.json');
 let earlyStorageError = null;
 
 try {
   fs.mkdirSync(dataDirectory, { recursive: true });
+  if (!isPortableBuild) {
+    const adjacentData = path.join(applicationDirectory, 'site-data');
+    const adjacentState = path.join(adjacentData, 'dus-data.json');
+    if (!fs.existsSync(statePath) && fs.existsSync(adjacentState)) {
+      fs.copyFileSync(adjacentState, statePath);
+      const adjacentBackup = `${adjacentState}.bak`;
+      if (fs.existsSync(adjacentBackup)) fs.copyFileSync(adjacentBackup, `${statePath}.bak`);
+    }
+  }
   const dataReadme = path.join(dataDirectory, 'README_RU.txt');
   const bundledDataReadme = path.join(developmentRoot, 'site-data', 'README_RU.txt');
   if (!fs.existsSync(dataReadme) && fs.existsSync(bundledDataReadme)) {
@@ -238,6 +250,7 @@ async function resetAdministratorFromMenu() {
             'dus-map-coordinate-version',
             'dus-map-view-link-v1',
             'dus-map-layer-mode-v1',
+            'dus-map-base-layer-v1',
             'dus-frontline-layer-v1',
             'dus-color-theme-v1'
           ];

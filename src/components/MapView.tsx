@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Fullscreen,
   Layers3,
+  Map as MapIcon,
   Maximize2,
   Minimize2,
   Minus,
@@ -26,6 +27,7 @@ import {
   RotateCcw,
   Route,
   Save,
+  Satellite,
   Trash2,
   Undo2,
   X,
@@ -43,8 +45,11 @@ import {
   useFrontlineLayer,
 } from '../frontline';
 import {
+  MAP_BASE_LAYER_OPTIONS,
   MAP_LAYER_OPTIONS,
+  type MapBaseLayer,
   type MapLayerMode,
+  useMapBaseLayer,
   useMapLayerMode,
 } from '../mapLayers';
 import type { MapViewport } from '../mapWindowSync';
@@ -333,33 +338,44 @@ function constrainMapToBounds(map: L.Map, fit = false) {
   }
 }
 
-function OfflineMapLayers({ mode }: { mode: MapLayerMode }) {
-  const nativeZoom = mode === 'overview'
-    ? { minimum: 0, maximum: 0 }
-    : mode === 'detail'
-      ? { minimum: 1, maximum: 2 }
-      : mode === 'maximum'
-        ? { minimum: 3, maximum: 3 }
-        : { minimum: 0, maximum: 3 };
+function OfflineMapLayers({
+  mode,
+  baseLayer,
+}: {
+  mode: MapLayerMode;
+  baseLayer: MapBaseLayer;
+}) {
+  const nativeZoom = baseLayer === 'satellite'
+    ? { minimum: 0, maximum: 3 }
+    : mode === 'overview'
+      ? { minimum: 0, maximum: 0 }
+      : mode === 'detail'
+        ? { minimum: 1, maximum: 2 }
+        : mode === 'maximum'
+          ? { minimum: 3, maximum: 3 }
+          : { minimum: 0, maximum: 3 };
+  const satellite = baseLayer === 'satellite';
 
   return (
     <>
       <TileLayer
-        key={mode}
-        url="/maps/tiles/{z}/{x}/{y}.webp"
+        key={`${baseLayer}-${mode}`}
+        url={satellite
+          ? '/maps/satellite/tiles/{z}/{x}/{y}.webp'
+          : '/maps/tiles/{z}/{x}/{y}.webp'}
         bounds={MAP_BOUNDS}
         tileSize={512}
         minNativeZoom={nativeZoom.minimum}
         maxNativeZoom={nativeZoom.maximum}
         minZoom={-4}
-        maxZoom={4}
+        maxZoom={5}
         noWrap
         keepBuffer={mode === 'maximum' ? 1 : 2}
         updateWhenZooming
         updateWhenIdle
-        className={`offline-map-tiles layer-mode-${mode}`}
+        className={`offline-map-tiles ${satellite ? 'satellite-map-tiles' : 'scheme-map-tiles'} layer-mode-${mode}`}
       />
-      <MapLabelsLayer mode={mode} />
+      <MapLabelsLayer mode={mode} baseLayer={baseLayer} />
     </>
   );
 }
@@ -367,6 +383,8 @@ function OfflineMapLayers({ mode }: { mode: MapLayerMode }) {
 function MapLayerControl({
   mode,
   onChange,
+  baseLayer,
+  onBaseLayerChange,
   frontline,
   frontlineVisible,
   frontlineLoading,
@@ -380,6 +398,8 @@ function MapLayerControl({
 }: {
   mode: MapLayerMode;
   onChange: (mode: MapLayerMode) => void;
+  baseLayer: MapBaseLayer;
+  onBaseLayerChange: (layer: MapBaseLayer) => void;
   frontline: FrontlineSnapshot | null;
   frontlineVisible: boolean;
   frontlineLoading: boolean;
@@ -393,6 +413,8 @@ function MapLayerControl({
 }) {
   const [open, setOpen] = useState(false);
   const selected = MAP_LAYER_OPTIONS.find((option) => option.id === mode) ?? MAP_LAYER_OPTIONS[0];
+  const selectedBase = MAP_BASE_LAYER_OPTIONS.find((option) => option.id === baseLayer)
+    ?? MAP_BASE_LAYER_OPTIONS[0];
   const frontlineStatus = frontlineLoading
     ? 'Загрузка локальных данных…'
     : frontline
@@ -417,16 +439,49 @@ function MapLayerControl({
       >
         <Layers3 size={17} />
         <span>
-          <small>Слои карты</small>
+          <small>{selectedBase.label}</small>
           <strong>{selected.label}{frontlineVisible ? ' · ЛБС' : ''}</strong>
         </span>
         <ChevronDown size={14} />
       </button>
       {open && (
         <div className="map-layer-menu" role="dialog" aria-label="Слои карты">
-          <div className="map-layer-menu-title">
-            <strong>Детализация</strong>
-            <span>Не зависит от приближения</span>
+          <div className="map-base-layer-section">
+            <div className="map-layer-menu-title">
+              <strong>Основа карты</strong>
+              <span>Работает полностью офлайн</span>
+            </div>
+            <div className="map-base-layer-options" role="radiogroup" aria-label="Основа карты">
+              {MAP_BASE_LAYER_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={baseLayer === option.id}
+                  className={baseLayer === option.id ? 'selected' : ''}
+                  onClick={() => {
+                    onBaseLayerChange(option.id);
+                    setOpen(false);
+                  }}
+                >
+                  <span className="map-base-layer-icon">
+                    {option.id === 'satellite' ? <Satellite size={16} /> : <MapIcon size={16} />}
+                  </span>
+                  <span><strong>{option.label}</strong><small>{option.description}</small></span>
+                  {baseLayer === option.id && <Check size={13} strokeWidth={2.5} />}
+                </button>
+              ))}
+            </div>
+            {baseLayer === 'satellite' && (
+              <p className="satellite-layer-notice">Обзорный слой NASA · не является оперативным снимком</p>
+            )}
+          </div>
+
+          <div className="map-detail-layer-section">
+            <div className="map-layer-menu-title">
+              <strong>Детализация карты</strong>
+              <span>Авто или вручную</span>
+            </div>
           </div>
           {MAP_LAYER_OPTIONS.map((option) => (
             <button
@@ -1237,6 +1292,7 @@ export function MapView({
     : null;
   const itemLocationNames = useItemLocationNames(items);
   const [layerMode, setLayerMode] = useMapLayerMode();
+  const [baseLayer, setBaseLayer] = useMapBaseLayer();
   const frontline = useFrontlineLayer();
   const [frontlineEditing, setFrontlineEditing] = useState(false);
   const [frontlineDraft, setFrontlineDraft] = useState<RoutePoint[][]>([]);
@@ -1343,7 +1399,7 @@ export function MapView({
         center={[MAP_HEIGHT / 2, MAP_WIDTH / 2]}
         zoom={0}
         minZoom={-4}
-        maxZoom={3.5}
+        maxZoom={4.5}
         maxBounds={MAP_BOUNDS}
         maxBoundsViscosity={1}
         zoomSnap={0.25}
@@ -1357,7 +1413,7 @@ export function MapView({
         attributionControl={false}
         preferCanvas={false}
       >
-        <OfflineMapLayers mode={layerMode} />
+        <OfflineMapLayers mode={layerMode} baseLayer={baseLayer} />
         <FrontlineLayer
           segments={displayedFrontline}
           visible={frontline.visible || frontlineEditing}
@@ -1415,6 +1471,8 @@ export function MapView({
         <MapLayerControl
           mode={layerMode}
           onChange={setLayerMode}
+          baseLayer={baseLayer}
+          onBaseLayerChange={setBaseLayer}
           frontline={frontline.snapshot}
           frontlineVisible={frontline.visible}
           frontlineLoading={frontline.loading}
@@ -1463,6 +1521,11 @@ export function MapView({
             <i className="legend-line frontline" /> ЛБС · {formatFrontlineDate(frontline.snapshot?.dataDate ?? '')}
           </span>
         )}
+      </div>
+      <div className="map-source-attribution" aria-label="Источник картографической основы">
+        {baseLayer === 'satellite'
+          ? 'Спутниковая основа: FreeTiler.com · NASA Earth Observatory'
+          : 'Карта: Natural Earth · названия: GeoNames'}
       </div>
     </div>
   );

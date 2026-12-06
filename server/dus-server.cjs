@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { URL } = require('node:url');
 
-const SERVER_VERSION = '1.1.0';
+const SERVER_VERSION = '1.2.0';
 const DEFAULT_PORT = 4173;
 const MAX_STATE_SIZE = 32 * 1024 * 1024;
 const STORAGE_KEYS = Object.freeze([
@@ -15,6 +15,7 @@ const STORAGE_KEYS = Object.freeze([
   'dus-map-coordinate-version',
   'dus-map-view-link-v1',
   'dus-map-layer-mode-v1',
+  'dus-map-base-layer-v1',
   'dus-frontline-layer-v1',
   'dus-color-theme-v1',
 ]);

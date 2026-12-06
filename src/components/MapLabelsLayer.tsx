@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { useMap } from 'react-leaflet';
 import { COLOR_THEME_EVENT } from '../colorTheme';
 import { MAP_HEIGHT } from '../data';
-import { labelZoomForMode, type MapLayerMode } from '../mapLayers';
+import { labelZoomForMode, type MapBaseLayer, type MapLayerMode } from '../mapLayers';
 import {
   findSettlementsInBounds,
   loadMapGeography,
@@ -26,8 +26,8 @@ type Box = { left: number; top: number; right: number; bottom: number };
 
 const VIEW_PADDING = 140;
 const GRID_SIZE = 60;
-const MAX_VISIBLE_LABELS = 300;
-const MAX_PLACE_CANDIDATES = 4000;
+const MAX_VISIBLE_LABELS = 380;
+const MAX_PLACE_CANDIDATES = 6000;
 
 function placeIsVisible(place: PlaceLabel, zoom: number) {
   return zoom + 0.001 >= place.minZoom;
@@ -91,7 +91,13 @@ function boxesOverlap(left: Box, right: Box) {
   return left.left < right.right && left.right > right.left && left.top < right.bottom && left.bottom > right.top;
 }
 
-export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
+export function MapLabelsLayer({
+  mode,
+  baseLayer,
+}: {
+  mode: MapLayerMode;
+  baseLayer: MapBaseLayer;
+}) {
   const map = useMap();
   const [payload, setPayload] = useState<MapGeographyPayload | null>(null);
 
@@ -148,35 +154,50 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       context.lineJoin = 'round';
       context.textBaseline = 'middle';
       const darkTheme = document.documentElement.dataset.theme === 'dark';
-      const palette = darkTheme
+      const palette = baseLayer === 'satellite'
         ? {
-            capitalDot: '#ff8a72',
-            majorDot: '#8bc2ca',
-            placeDot: '#a5b7b9',
-            dotStroke: 'rgba(18,25,24,.96)',
-            textStroke: 'rgba(20,27,26,.96)',
-            capitalText: '#fff2ea',
-            majorText: '#e6f1f0',
-            placeText: '#d2ddda',
-            countryStroke: 'rgba(21,28,27,.9)',
-            regionStroke: 'rgba(20,27,26,.9)',
-            countryText: 'rgba(218,228,222,.84)',
-            regionText: 'rgba(196,211,203,.82)',
+            capitalDot: '#ff8063',
+            majorDot: '#8fd5dc',
+            placeDot: '#d5dfd8',
+            dotStroke: 'rgba(10,15,13,.96)',
+            textStroke: 'rgba(8,13,11,.94)',
+            capitalText: '#fff2eb',
+            majorText: '#f3f8f5',
+            placeText: '#e3ece6',
+            countryStroke: 'rgba(8,13,11,.9)',
+            regionStroke: 'rgba(8,13,11,.9)',
+            countryText: 'rgba(245,249,246,.9)',
+            regionText: 'rgba(226,237,230,.88)',
           }
-        : {
-            capitalDot: '#b94d45',
-            majorDot: '#496b76',
-            placeDot: '#70858a',
-            dotStroke: 'rgba(255,255,255,.98)',
-            textStroke: 'rgba(255,255,255,.98)',
-            capitalText: '#30393c',
-            majorText: '#334b52',
-            placeText: '#485c61',
-            countryStroke: 'rgba(250,249,244,.94)',
-            regionStroke: 'rgba(255,255,255,.92)',
-            countryText: 'rgba(66,83,87,.84)',
-            regionText: 'rgba(77,92,88,.82)',
-          };
+        : darkTheme
+          ? {
+              capitalDot: '#ff8a72',
+              majorDot: '#8bc2ca',
+              placeDot: '#a5b7b9',
+              dotStroke: 'rgba(18,25,24,.96)',
+              textStroke: 'rgba(20,27,26,.96)',
+              capitalText: '#fff2ea',
+              majorText: '#e6f1f0',
+              placeText: '#d2ddda',
+              countryStroke: 'rgba(21,28,27,.9)',
+              regionStroke: 'rgba(20,27,26,.9)',
+              countryText: 'rgba(218,228,222,.84)',
+              regionText: 'rgba(196,211,203,.82)',
+            }
+          : {
+              capitalDot: '#b94d45',
+              majorDot: '#496b76',
+              placeDot: '#70858a',
+              dotStroke: 'rgba(255,255,255,.98)',
+              textStroke: 'rgba(255,255,255,.98)',
+              capitalText: '#30393c',
+              majorText: '#334b52',
+              placeText: '#485c61',
+              countryStroke: 'rgba(250,249,244,.94)',
+              regionStroke: 'rgba(255,255,255,.92)',
+              countryText: 'rgba(66,83,87,.84)',
+              regionText: 'rgba(77,92,88,.82)',
+            };
 
       const mapZoom = map.getZoom();
       const labelZoom = labelZoomForMode(mode, mapZoom);
@@ -215,25 +236,25 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
         const mediumPlace = label.kind === 'place'
           && ((label.population ?? 0) >= 10_000 || (label.rank ?? 10) <= 6);
         const font = label.kind === 'country'
-          ? '650 12.5px "Segoe UI", Arial, sans-serif'
+          ? '600 11.5px "Segoe UI", Arial, sans-serif'
           : label.kind === 'region'
-            ? '600 11px "Segoe UI", Arial, sans-serif'
+            ? '500 10px "Segoe UI", Arial, sans-serif'
             : majorPlace
-              ? `${label.capital ? 700 : 650} ${label.capital ? 12.5 : 12}px "Segoe UI", Arial, sans-serif`
+              ? `${label.capital ? 650 : 600} ${label.capital ? 11.5 : 11}px "Segoe UI", Arial, sans-serif`
               : mediumPlace
-                ? '600 11px "Segoe UI", Arial, sans-serif'
-                : '500 10.5px "Segoe UI", Arial, sans-serif';
+                ? '550 10px "Segoe UI", Arial, sans-serif'
+                : '450 9.5px "Segoe UI", Arial, sans-serif';
         const value = label.kind === 'country' ? label.name.toLocaleUpperCase('ru') : label.name;
         const averageCharacterWidth = label.kind === 'country'
-          ? 7.1
+          ? 6.5
           : label.kind === 'region'
-            ? 6
+            ? 5.5
             : majorPlace
-              ? 6.4
-              : mediumPlace ? 5.9 : 5.5;
+              ? 5.9
+              : mediumPlace ? 5.3 : 4.9;
         const textWidth = value.length * averageCharacterWidth;
         const dotOffset = label.kind === 'place' ? 6.5 : 0;
-        const halfHeight = majorPlace || label.kind !== 'place' ? 9 : 8;
+        const halfHeight = majorPlace || label.kind !== 'place' ? 8.5 : 7.5;
         const box: Box = {
           left: point.x - (label.kind === 'place' ? 3.5 : textWidth / 2 + 4),
           top: point.y - halfHeight,
@@ -268,7 +289,9 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
           context.strokeStyle = palette.dotStroke;
           context.stroke();
           context.textAlign = 'left';
-          context.lineWidth = majorPlace ? 3.4 : 3;
+          context.lineWidth = baseLayer === 'satellite'
+            ? (majorPlace ? 3.2 : 2.8)
+            : (majorPlace ? 3 : 2.6);
           context.strokeStyle = palette.textStroke;
           context.strokeText(label.name, point.x + 6.5, point.y);
           context.fillStyle = label.capital
@@ -277,7 +300,7 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
           context.fillText(label.name, point.x + 6.5, point.y);
         } else {
           context.textAlign = 'center';
-          context.lineWidth = label.kind === 'country' ? 4.2 : 3.2;
+          context.lineWidth = label.kind === 'country' ? 3.8 : 2.8;
           context.strokeStyle = label.kind === 'country' ? palette.countryStroke : palette.regionStroke;
           context.strokeText(label.name, point.x, point.y);
           context.fillStyle = label.kind === 'country' ? palette.countryText : palette.regionText;
@@ -291,6 +314,7 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       canvas.dataset.zoom = mapZoom.toFixed(2);
       canvas.dataset.labelZoom = labelZoom.toFixed(2);
       canvas.dataset.layerMode = mode;
+      canvas.dataset.baseLayer = baseLayer;
       canvas.dataset.queryMs = (queriedAt - startedAt).toFixed(1);
       canvas.dataset.buildMs = (labelsBuiltAt - queriedAt).toFixed(1);
       canvas.dataset.layoutMs = (layoutFinishedAt - labelsBuiltAt).toFixed(1);
@@ -310,7 +334,7 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       if (frame) window.cancelAnimationFrame(frame);
       canvas.remove();
     };
-  }, [map, mode, payload]);
+  }, [baseLayer, map, mode, payload]);
 
   return null;
 }

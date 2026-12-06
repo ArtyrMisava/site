@@ -6,6 +6,7 @@ export const PERSISTED_KEYS = [
   'dus-map-coordinate-version',
   'dus-map-view-link-v1',
   'dus-map-layer-mode-v1',
+  'dus-map-base-layer-v1',
   'dus-frontline-layer-v1',
   'dus-color-theme-v1',
 ] as const;

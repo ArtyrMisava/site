@@ -1,7 +1,7 @@
 {
   "name": "dus-local-map",
   "productName": "ДУС",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Полностью локальная карта объектов ДУС для Windows",
   "author": "ДУС",
   "private": true,
@@ -16,7 +16,7 @@
     "desktop:check": "node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/data-migration.cjs && node --check server/dus-server.cjs && node --check scripts/prepare-portable-npm.cjs && tsc --noEmit && node --test test/*.test.cjs",
     "desktop:dev": "tsc --noEmit && vite build && electron .",
     "desktop:pack:dir": "tsc --noEmit && vite build && electron-builder --dir",
-    "desktop:pack:win": "tsc --noEmit && vite build && electron-builder --win portable --x64"
+    "desktop:pack:win": "tsc --noEmit && vite build && electron-builder --win --x64"
   },
   "dependencies": {
     "exceljs": "4.4.0",
@@ -69,6 +69,12 @@
     "win": {
       "target": [
         {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
           "target": "portable",
           "arch": [
             "x64"
@@ -76,8 +82,34 @@
         }
       ],
       "icon": "desktop/assets/icon.ico",
-      "artifactName": "DUS-${version}-portable.${ext}",
       "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "artifactName": "DUS-${version}-setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "selectPerMachineByDefault": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "menuCategory": "ДУС",
+      "shortcutName": "ДУС",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "packElevateHelper": false,
+      "installerLanguages": [
+        "ru_RU"
+      ],
+      "language": "1049",
+      "installerIcon": "desktop/assets/icon.ico",
+      "uninstallerIcon": "desktop/assets/icon.ico",
+      "installerSidebar": "desktop/assets/installer-sidebar.bmp",
+      "uninstallerSidebar": "desktop/assets/installer-sidebar.bmp"
+    },
+    "portable": {
+      "artifactName": "DUS-${version}-portable.${ext}",
+      "requestExecutionLevel": "user"
     },
     "linux": {
       "target": "dir",
