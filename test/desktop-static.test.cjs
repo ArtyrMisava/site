@@ -64,18 +64,22 @@ test('установленная версия хранит рабочие дан
   assert.match(main, /adjacentState/);
 });
 
-test('локальная карта содержит автономную спутниковую подложку и атрибуцию', () => {
+test('локальная карта содержит детальную схему, спутниковую подложку и атрибуцию', () => {
   const layers = text('src/mapLayers.ts');
   const mapView = text('src/components/MapView.tsx');
   const satelliteDirectory = path.join(root, 'public/maps/satellite/tiles');
-  const manifest = JSON.parse(text('public/maps/satellite/tiles/manifest.json'));
+  const satelliteManifest = JSON.parse(text('public/maps/satellite/tiles/manifest.json'));
+  const schemeManifest = JSON.parse(text('public/maps/tiles/manifest.json'));
   assert.match(layers, /MapBaseLayer = 'scheme' \| 'satellite'/);
   assert.match(mapView, /maps\/satellite\/tiles/);
   assert.match(mapView, /FreeTiler\.com/);
   assert.match(mapView, /NASA Earth Observatory/);
-  assert.equal(manifest.tileCount, 540);
-  assert.equal(manifest.maxNativeZoom, 3);
+  assert.equal(satelliteManifest.tileCount, 540);
+  assert.equal(satelliteManifest.maxNativeZoom, 3);
+  assert.equal(schemeManifest.tileCount, 2140);
+  assert.equal(schemeManifest.maxNativeZoom, 4);
   assert.ok(fs.existsSync(path.join(satelliteDirectory, '3/0/-16.webp')));
+  assert.ok(fs.existsSync(path.join(root, 'public/maps/tiles/4/0/-32.webp')));
   assert.ok(fs.existsSync(path.join(root, 'public/maps/SATELLITE_DATA_RU.txt')));
   assert.ok(fs.existsSync(path.join(root, 'scripts/generate-satellite-tiles.py')));
 });

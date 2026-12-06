@@ -352,8 +352,8 @@ function OfflineMapLayers({
       : mode === 'detail'
         ? { minimum: 1, maximum: 2 }
         : mode === 'maximum'
-          ? { minimum: 3, maximum: 3 }
-          : { minimum: 0, maximum: 3 };
+          ? { minimum: 3, maximum: 4 }
+          : { minimum: 0, maximum: 4 };
   const satellite = baseLayer === 'satellite';
 
   return (
