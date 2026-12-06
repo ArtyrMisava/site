@@ -338,6 +338,36 @@ function constrainMapToBounds(map: L.Map, fit = false) {
   }
 }
 
+function SatelliteDetailLayer() {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+
+  useMapEvents({
+    zoomend() {
+      setZoom(map.getZoom());
+    },
+  });
+
+  const opacity = Math.min(0.24, Math.max(0, 0.1 + (zoom - 1.25) * 0.04));
+  return (
+    <TileLayer
+      url="/maps/tiles/{z}/{x}/{y}.webp"
+      bounds={MAP_BOUNDS}
+      tileSize={512}
+      minNativeZoom={2}
+      maxNativeZoom={4}
+      minZoom={1.5}
+      maxZoom={5}
+      noWrap
+      opacity={opacity}
+      keepBuffer={1}
+      updateWhenZooming
+      updateWhenIdle
+      className="satellite-detail-map-tiles"
+    />
+  );
+}
+
 function OfflineMapLayers({
   mode,
   baseLayer,
@@ -375,6 +405,7 @@ function OfflineMapLayers({
         updateWhenIdle
         className={`offline-map-tiles ${satellite ? 'satellite-map-tiles' : 'scheme-map-tiles'} layer-mode-${mode}`}
       />
+      {satellite && <SatelliteDetailLayer key="satellite-hybrid-details" />}
       <MapLabelsLayer mode={mode} baseLayer={baseLayer} />
     </>
   );
@@ -473,7 +504,9 @@ function MapLayerControl({
               ))}
             </div>
             {baseLayer === 'satellite' && (
-              <p className="satellite-layer-notice">Обзорный слой NASA · не является оперативным снимком</p>
+              <p className="satellite-layer-notice">
+                NASA повышенной чёткости · при приближении появляются дороги и реки · не оперативный снимок
+              </p>
             )}
           </div>
 
@@ -1524,7 +1557,7 @@ export function MapView({
       </div>
       <div className="map-source-attribution" aria-label="Источник картографической основы">
         {baseLayer === 'satellite'
-          ? 'Спутниковая основа: FreeTiler.com · NASA Earth Observatory'
+          ? 'Спутник: FreeTiler.com · NASA Earth Observatory · детали: Natural Earth'
           : 'Карта: Natural Earth · названия: GeoNames'}
       </div>
     </div>

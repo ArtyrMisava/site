@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Prepare the bundled offline NASA satellite layer for the DUS custom map.
 
-The input is the `tiles` directory from @freetiler/nasa-bluemarble 1.0.17.
-That package contains NASA BlueMarble_ShadedRelief_Bathymetry Web Mercator
-JPEG tiles through zoom 7. Pillow is required only while rebuilding assets.
+The preferred input is the `tiles` directory from the FreeTiler GitHub source
+at zoom 8. The npm package can still be used with `--source-zoom 7`, but the
+GitHub level has twice the linear source resolution. Pillow is required only
+while rebuilding assets.
 
 Usage:
   python generate-satellite-tiles.py <source-tiles> <output-directory>
+  python generate-satellite-tiles.py <source-tiles> <output-directory> --source-zoom 8
 """
 
 from __future__ import annotations
@@ -21,27 +23,29 @@ from PIL import Image
 
 WEST, SOUTH, EAST, NORTH = 14.0, 38.0, 60.0, 61.0
 MAP_WIDTH, MAP_HEIGHT = 1600, 1000
-SOURCE_ZOOM = 7
+DEFAULT_SOURCE_ZOOM = 8
+SOURCE_REPOSITORY = "freetiler/nasa-bluemarble"
+SOURCE_REVISION = "6b7cca5fb077a4b23c418effa50ee20b2a686b9c"
 SOURCE_TILE_SIZE = 256
 TILE_SIZE = 512
 MAX_NATIVE_ZOOM = 3
 
 
-def world_pixel_x(longitude: float) -> float:
-    return (longitude + 180.0) / 360.0 * (2**SOURCE_ZOOM) * SOURCE_TILE_SIZE
+def world_pixel_x(longitude: float, source_zoom: int) -> float:
+    return (longitude + 180.0) / 360.0 * (2**source_zoom) * SOURCE_TILE_SIZE
 
 
-def world_pixel_y(latitude: float) -> float:
+def world_pixel_y(latitude: float, source_zoom: int) -> float:
     radians = math.radians(latitude)
     normalized = (1.0 - math.asinh(math.tan(radians)) / math.pi) / 2.0
-    return normalized * (2**SOURCE_ZOOM) * SOURCE_TILE_SIZE
+    return normalized * (2**source_zoom) * SOURCE_TILE_SIZE
 
 
-def source_mosaic(source: Path) -> Image.Image:
-    left = world_pixel_x(WEST)
-    right = world_pixel_x(EAST)
-    top = world_pixel_y(NORTH)
-    bottom = world_pixel_y(SOUTH)
+def source_mosaic(source: Path, source_zoom: int) -> Image.Image:
+    left = world_pixel_x(WEST, source_zoom)
+    right = world_pixel_x(EAST, source_zoom)
+    top = world_pixel_y(NORTH, source_zoom)
+    bottom = world_pixel_y(SOUTH, source_zoom)
     first_x = math.floor(left / SOURCE_TILE_SIZE)
     last_x = math.ceil(right / SOURCE_TILE_SIZE) - 1
     first_y = math.floor(top / SOURCE_TILE_SIZE)
@@ -56,7 +60,7 @@ def source_mosaic(source: Path) -> Image.Image:
     )
     for x in range(first_x, last_x + 1):
         for y in range(first_y, last_y + 1):
-            tile_path = source / str(SOURCE_ZOOM) / str(x) / f"{y}.jpeg"
+            tile_path = source / str(source_zoom) / str(x) / f"{y}.jpeg"
             if not tile_path.is_file():
                 raise FileNotFoundError(f"Missing NASA source tile: {tile_path}")
             with Image.open(tile_path) as tile:
@@ -114,12 +118,16 @@ def write_zoom(source: Image.Image, output: Path, zoom: int, quality: int) -> in
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("source", type=Path, help="Source package tiles directory")
+    parser.add_argument("source", type=Path, help="Source repository tiles directory")
     parser.add_argument("output", type=Path, help="Destination for DUS WebP tiles")
-    parser.add_argument("--quality", type=int, default=88)
+    parser.add_argument("--quality", type=int, default=90)
+    parser.add_argument("--source-zoom", type=int, default=DEFAULT_SOURCE_ZOOM)
+    parser.add_argument("--source-revision", default=SOURCE_REVISION)
     args = parser.parse_args()
     if not 1 <= args.quality <= 100:
         raise SystemExit("--quality must be between 1 and 100")
+    if not 0 <= args.source_zoom <= 20:
+        raise SystemExit("--source-zoom must be between 0 and 20")
 
     source = args.source.resolve()
     output = args.output.resolve()
@@ -127,8 +135,12 @@ def main() -> None:
         shutil.rmtree(output)
     output.mkdir(parents=True)
 
-    image = source_mosaic(source)
-    print(f"NASA regional source: {image.width}x{image.height}")
+    image = source_mosaic(source, args.source_zoom)
+    source_width, source_height = image.size
+    print(
+        f"NASA regional source zoom {args.source_zoom}: "
+        f"{source_width}x{source_height}"
+    )
     tile_count = 0
     for zoom in range(MAX_NATIVE_ZOOM + 1):
         print(f"Rendering satellite zoom {zoom}")
@@ -143,8 +155,11 @@ def main() -> None:
         "maxNativeZoom": MAX_NATIVE_ZOOM,
         "tileCount": tile_count,
         "source": "NASA BlueMarble_ShadedRelief_Bathymetry",
-        "sourcePackage": "@freetiler/nasa-bluemarble@1.0.17",
-        "sourceZoom": SOURCE_ZOOM,
+        "sourceRepository": SOURCE_REPOSITORY,
+        "sourceRevision": args.source_revision,
+        "sourceZoom": args.source_zoom,
+        "sourcePixels": {"width": source_width, "height": source_height},
+        "webpQuality": args.quality,
         "bounds": {"west": WEST, "south": SOUTH, "east": EAST, "north": NORTH},
     }
     (output / "manifest.json").write_text(

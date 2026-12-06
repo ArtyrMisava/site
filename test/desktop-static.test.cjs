@@ -76,6 +76,13 @@ test('локальная карта содержит детальную схем
   assert.match(mapView, /NASA Earth Observatory/);
   assert.equal(satelliteManifest.tileCount, 540);
   assert.equal(satelliteManifest.maxNativeZoom, 3);
+  assert.equal(satelliteManifest.sourceZoom, 8);
+  assert.equal(satelliteManifest.sourceRevision, '6b7cca5fb077a4b23c418effa50ee20b2a686b9c');
+  assert.deepEqual(satelliteManifest.sourcePixels, { width: 8374, height: 6617 });
+  assert.match(mapView, /SatelliteDetailLayer/);
+  assert.match(mapView, /satellite-detail-map-tiles/);
+  assert.match(mapView, /minNativeZoom=\{2\}/);
+  assert.match(mapView, /maxNativeZoom=\{4\}/);
   assert.equal(schemeManifest.tileCount, 2140);
   assert.equal(schemeManifest.maxNativeZoom, 4);
   assert.ok(fs.existsSync(path.join(satelliteDirectory, '3/0/-16.webp')));

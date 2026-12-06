@@ -6,8 +6,14 @@
   "maxNativeZoom": 3,
   "tileCount": 540,
   "source": "NASA BlueMarble_ShadedRelief_Bathymetry",
-  "sourcePackage": "@freetiler/nasa-bluemarble@1.0.17",
-  "sourceZoom": 7,
+  "sourceRepository": "freetiler/nasa-bluemarble",
+  "sourceRevision": "6b7cca5fb077a4b23c418effa50ee20b2a686b9c",
+  "sourceZoom": 8,
+  "sourcePixels": {
+    "width": 8374,
+    "height": 6617
+  },
+  "webpQuality": 90,
   "bounds": {
     "west": 14.0,
     "south": 38.0,

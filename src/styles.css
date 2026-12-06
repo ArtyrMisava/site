@@ -1368,6 +1368,13 @@ button:disabled {
   filter: brightness(1.07) contrast(1.1) saturate(1.12);
 }
 
+.company-map .satellite-detail-map-tiles {
+  filter: contrast(1.42) saturate(.88) brightness(1.04);
+  backface-visibility: hidden;
+  transition: opacity 180ms ease, filter 180ms ease;
+  transform: translateZ(0);
+}
+
 .map-geographic-labels {
   position: absolute;
   inset: 0 auto auto 0;
@@ -4935,6 +4942,10 @@ button:disabled {
 
 :root[data-theme="dark"] .company-map .satellite-map-tiles {
   filter: brightness(.78) contrast(1.14) saturate(.86);
+}
+
+:root[data-theme="dark"] .company-map .satellite-detail-map-tiles {
+  filter: brightness(.68) contrast(1.45) saturate(.76);
 }
 
 :root[data-theme="dark"] .marker-caption,
