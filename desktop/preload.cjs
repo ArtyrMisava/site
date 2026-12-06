@@ -5,6 +5,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('dusDesktop', Object.freeze({
   isDesktop: true,
   platform: process.platform,
+  migrateLegacyData(entries) {
+    return ipcRenderer.invoke('dus:data:migrate', entries);
+  },
   pickExcelWorkbook() {
     return ipcRenderer.invoke('dus:excel:pick');
   },

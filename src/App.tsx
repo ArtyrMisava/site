@@ -3,6 +3,7 @@ import {
   CarFront,
   Crosshair,
   FileSpreadsheet,
+  FolderInput,
   Link2,
   LockKeyhole,
   LogOut,
@@ -22,8 +23,14 @@ import { EditorPanel } from './components/EditorPanel';
 import { ExcelWorkbookModal } from './components/ExcelWorkbookModal';
 import { MapView } from './components/MapView';
 import { Sidebar } from './components/Sidebar';
+import { ThemeToggle } from './components/ThemeToggle';
 import { SESSION_KEY } from './auth';
-import { setPersistentItem } from './siteStorage';
+import {
+  persistentEntriesSnapshot,
+  resumeFolderPersistence,
+  setPersistentItem,
+  suspendFolderPersistence,
+} from './siteStorage';
 import {
   itemSubtitle,
   itemTitle,
@@ -169,6 +176,7 @@ function MainApp() {
   const [mainViewport, setMainViewport] = useState<MapViewport | null>(null);
   const [remoteViewport, setRemoteViewport] = useState<MapViewport | null>(null);
   const [toast, setToast] = useState('');
+  const [migratingData, setMigratingData] = useState(false);
   const mapChannelRef = useRef<BroadcastChannel | null>(null);
   const detachedWindowRef = useRef<Window | null>(null);
   const lastDetachedContactRef = useRef(0);
@@ -560,6 +568,39 @@ function MainApp() {
     }
   }
 
+  async function migrateLegacyData() {
+    const bridge = window.dusDesktop;
+    if (!bridge?.isDesktop) {
+      setToast('Перенос из старой папки доступен в приложении ДУС для Windows');
+      return;
+    }
+
+    setMigratingData(true);
+    setToast('');
+    let reloading = false;
+    try {
+      await suspendFolderPersistence();
+      const result = await bridge.migrateLegacyData(persistentEntriesSnapshot());
+      if (result.status === 'imported' && result.entries) {
+        for (const [key, value] of Object.entries(result.entries)) {
+          if (typeof value === 'string') localStorage.setItem(key, value);
+        }
+        sessionStorage.removeItem(SESSION_KEY);
+        reloading = true;
+        window.location.reload();
+        return;
+      }
+      if (result.status === 'error') setToast(result.message || 'Перенос данных не выполнен');
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : 'Перенос данных не выполнен');
+    } finally {
+      if (!reloading) {
+        resumeFolderPersistence();
+        setMigratingData(false);
+      }
+    }
+  }
+
   function logout() {
     sessionStorage.removeItem(SESSION_KEY);
     excel.disconnect();
@@ -813,6 +854,19 @@ function MainApp() {
                 <span>{viewLinked ? 'Карты связаны' : 'Независимый обзор'}</span>
               </button>
             )}
+            {window.dusDesktop?.isDesktop && (
+              <button
+                className="data-migration-button"
+                type="button"
+                onClick={() => void migrateLegacyData()}
+                disabled={migratingData}
+                title="Перенести точки, настройки и доступ из старой папки карты site"
+              >
+                {migratingData ? <RefreshCw className="spin" size={16} /> : <FolderInput size={16} />}
+                <span>{migratingData ? 'Перенос…' : 'Перенести данные'}</span>
+              </button>
+            )}
+            <ThemeToggle />
             <div className="offline-badge" title="Карта не использует интернет"><WifiOff size={15} /><span>Офлайн</span></div>
             {isAdmin ? (
               <div className="admin-session">

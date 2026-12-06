@@ -13,9 +13,17 @@ const {
 } = require('electron');
 const {
   DEFAULT_PORT,
+  STORAGE_KEYS,
+  readState,
   resetAdministrator,
   startDusServer,
+  writeState,
 } = require('../server/dus-server.cjs');
+const {
+  MAX_STATE_SIZE,
+  applyMigration,
+  createMigrationPlan,
+} = require('./data-migration.cjs');
 
 const APP_TITLE = 'ДУС — локальная карта объектов';
 const MAX_WORKBOOK_SIZE = 128 * 1024 * 1024;
@@ -68,6 +76,16 @@ function webRoot() {
     : [path.join(developmentRoot, 'dist'), path.join(developmentRoot, 'offline-site')];
   return candidates.find((candidate) => fs.existsSync(path.join(candidate, 'index.html')))
     || candidates[0];
+}
+
+function windowBackgroundColor() {
+  try {
+    return readState(statePath).state.entries['dus-color-theme-v1'] === 'dark'
+      ? '#18211d'
+      : '#eeeee9';
+  } catch {
+    return '#eeeee9';
+  }
 }
 
 function readWindowState() {
@@ -144,7 +162,7 @@ function configureWebContents(contents) {
         height: detachedMap ? 820 : 760,
         minWidth: 760,
         minHeight: 520,
-        backgroundColor: '#eeeee9',
+        backgroundColor: windowBackgroundColor(),
         autoHideMenuBar: false,
         icon: iconPath,
         webPreferences: secureWebPreferences(),
@@ -220,7 +238,8 @@ async function resetAdministratorFromMenu() {
             'dus-map-coordinate-version',
             'dus-map-view-link-v1',
             'dus-map-layer-mode-v1',
-            'dus-frontline-layer-v1'
+            'dus-frontline-layer-v1',
+            'dus-color-theme-v1'
           ];
           const entries = {};
           for (const key of keys) {
@@ -361,7 +380,134 @@ function workbookBuffer(value) {
   return data;
 }
 
+function sanitizeStorageEntries(value) {
+  const entries = {};
+  let totalSize = 0;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return entries;
+  for (const key of STORAGE_KEYS) {
+    if (typeof value[key] !== 'string') continue;
+    totalSize += Buffer.byteLength(key) + Buffer.byteLength(value[key]);
+    if (totalSize > MAX_STATE_SIZE) throw new Error('Текущие данные ДУС слишком большие.');
+    entries[key] = value[key];
+  }
+  return entries;
+}
+
+function persistRendererSnapshot(value) {
+  const snapshot = sanitizeStorageEntries(value);
+  const { state } = readState(statePath);
+  const currentEntries = sanitizeStorageEntries(state.entries);
+  const mergedEntries = { ...currentEntries, ...snapshot };
+  const changed = STORAGE_KEYS.some((key) => mergedEntries[key] !== currentEntries[key]);
+  if (changed) writeState(statePath, { entries: mergedEntries });
+  return mergedEntries;
+}
+
+function migrationDetails(plan, hasCurrentState) {
+  const sections = plan.descriptions.map((description) => `• ${description}`).join('\n');
+  const conflict = plan.replacedKeys.length > 0
+    ? `\n\nБудут заменены совпадающие разделы текущей версии: ${plan.replacedKeys.length}.`
+    : '\n\nСовпадающие текущие разделы не найдены.';
+  const backup = hasCurrentState
+    ? '\nПеред переносом приложение создаст отдельную резервную копию текущих данных.'
+    : '';
+  const skipped = plan.skippedDescriptions.length > 0
+    ? `\nПовреждённые или несовместимые разделы будут пропущены: ${plan.skippedDescriptions.join(', ')}.`
+    : '';
+  return [
+    `Источник: ${plan.sourcePath}`,
+    '',
+    'Найдено:',
+    sections,
+    skipped,
+    conflict,
+    backup,
+    '\nПапка старой версии изменена не будет.',
+  ].join('\n');
+}
+
+async function showOwnedMessage(owner, options) {
+  return owner && !owner.isDestroyed()
+    ? dialog.showMessageBox(owner, options)
+    : dialog.showMessageBox(options);
+}
+
+async function migrateLegacyData(event, rendererEntries) {
+  assertTrustedSender(event);
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  try {
+    const currentEntries = persistRendererSnapshot(rendererEntries);
+    const options = {
+      title: 'Выберите старую папку карты site',
+      defaultPath: path.dirname(applicationDirectory),
+      buttonLabel: 'Выбрать эту папку',
+      properties: ['openDirectory', 'dontAddToRecent'],
+    };
+    const selected = owner
+      ? await dialog.showOpenDialog(owner, options)
+      : await dialog.showOpenDialog(options);
+    if (selected.canceled || !selected.filePaths[0]) return { status: 'canceled' };
+
+    const plan = createMigrationPlan({
+      selectedDirectory: selected.filePaths[0],
+      currentStatePath: statePath,
+      currentEntries,
+      allowedKeys: STORAGE_KEYS,
+    });
+    const hasCurrentState = fs.existsSync(statePath);
+    const confirmation = await showOwnedMessage(owner, {
+      type: 'question',
+      title: 'Перенос данных старой версии',
+      message: 'Перенести найденные данные в текущую версию ДУС?',
+      detail: migrationDetails(plan, hasCurrentState),
+      buttons: ['Отмена', 'Перенести данные'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    });
+    if (confirmation.response !== 1) return { status: 'canceled' };
+
+    for (const window of BrowserWindow.getAllWindows()) {
+      if (window !== owner && window !== mainWindow) window.close();
+    }
+    const backupPath = applyMigration({ plan, currentStatePath: statePath, writeState });
+    await showOwnedMessage(owner, {
+      type: 'info',
+      title: 'Перенос завершён',
+      message: 'Данные старой версии успешно перенесены.',
+      detail: [
+        `Перенесено разделов: ${Object.keys(plan.importedEntries).length}.`,
+        backupPath ? `Резервная копия текущих данных: ${backupPath}` : '',
+        'Интерфейс ДУС сейчас обновится.',
+      ].filter(Boolean).join('\n\n'),
+      buttons: ['Продолжить'],
+      defaultId: 0,
+      noLink: true,
+    });
+    return {
+      status: 'imported',
+      entries: plan.mergedEntries,
+      importedCount: Object.keys(plan.importedEntries).length,
+      backupPath,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await showOwnedMessage(owner, {
+      type: 'error',
+      title: 'Перенос не выполнен',
+      message: 'Не удалось перенести данные старой версии.',
+      detail: `${message}\n\nВыберите корневую папку старой карты site, внутри которой находится site-data\\dus-data.json.`,
+      buttons: ['Закрыть'],
+      defaultId: 0,
+      noLink: true,
+    });
+    return { status: 'error', message };
+  }
+}
+
 function registerIpcHandlers() {
+  ipcMain.handle('dus:data:migrate', migrateLegacyData);
+
   ipcMain.handle('dus:excel:pick', async (event) => {
     assertTrustedSender(event);
     const owner = BrowserWindow.fromWebContents(event.sender);
@@ -440,7 +586,7 @@ async function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     show: false,
-    backgroundColor: '#eeeee9',
+    backgroundColor: windowBackgroundColor(),
     autoHideMenuBar: false,
     icon: iconPath,
     webPreferences: secureWebPreferences(),

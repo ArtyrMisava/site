@@ -9,14 +9,16 @@ const { URL } = require('node:url');
 const SERVER_VERSION = '1.1.0';
 const DEFAULT_PORT = 4173;
 const MAX_STATE_SIZE = 32 * 1024 * 1024;
-const ALLOWED_STORAGE_KEYS = new Set([
+const STORAGE_KEYS = Object.freeze([
   'lokus-admin-credentials-v1',
   'lokus-map-items-v1',
   'dus-map-coordinate-version',
   'dus-map-view-link-v1',
   'dus-map-layer-mode-v1',
   'dus-frontline-layer-v1',
+  'dus-color-theme-v1',
 ]);
+const ALLOWED_STORAGE_KEYS = new Set(STORAGE_KEYS);
 
 function commandLine() {
   const values = new Map();
@@ -401,8 +403,10 @@ async function main() {
 }
 
 module.exports = {
+  ALLOWED_STORAGE_KEYS,
   DEFAULT_PORT,
   SERVER_VERSION,
+  STORAGE_KEYS,
   readState,
   resetAdministrator,
   startDusServer,

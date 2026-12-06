@@ -29,6 +29,40 @@
   --shadow-lg: 0 24px 80px rgba(27, 34, 30, 0.2);
 }
 
+:root[data-theme="dark"] {
+  color: #e3e9e5;
+  background: #101714;
+  --ink: #e3e9e5;
+  --ink-soft: #b9c4bd;
+  --muted: #929d96;
+  --faint: #6f7c74;
+  --line: #303a35;
+  --line-strong: #3d4943;
+  --surface: #18211d;
+  --surface-soft: #222c27;
+  --map-bg: #111917;
+  --orange: #ef7952;
+  --orange-dark: #ff916d;
+  --orange-soft: #3a251e;
+  --teal: #73adb5;
+  --teal-soft: #1c3436;
+  --green: #72a58c;
+  --red: #df6a63;
+  --shadow-sm: 0 3px 14px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 16px 46px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 26px 86px rgba(0, 0, 0, 0.5);
+}
+
+html, body {
+  background: var(--map-bg);
+}
+
+html, body, .app-shell, .detached-map-shell,
+.sidebar, .topbar, .admin-toolbar, .map-stage, .detached-map-stage,
+button, input, select, textarea {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
 html,
 body,
 #root {
@@ -704,7 +738,41 @@ button:disabled {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.data-migration-button,
+.theme-toggle-button {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #d6dcd7;
+  border-radius: 10px;
+  color: #53635b;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(42, 49, 45, 0.04);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.data-migration-button svg {
+  color: #527b68;
+}
+
+.theme-toggle-button svg {
+  color: #7a6952;
+}
+
+.data-migration-button:hover:not(:disabled),
+.theme-toggle-button:hover:not(:disabled) {
+  border-color: #bfcac3;
+  color: #26342d;
+  box-shadow: var(--shadow-sm);
 }
 
 .detached-map-button {
@@ -1290,6 +1358,10 @@ button:disabled {
 
 .company-map .offline-map-tiles {
   image-rendering: auto;
+  filter: contrast(1.07) saturate(1.14);
+  backface-visibility: hidden;
+  transition: filter 180ms ease;
+  transform: translateZ(0);
 }
 
 .map-geographic-labels {
@@ -4485,7 +4557,553 @@ button:disabled {
   }
 }
 
+/* Dark theme */
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .detached-map-shell {
+  background: #101714;
+}
+
+:root[data-theme="dark"] .sidebar,
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .detached-map-header {
+  border-color: var(--line);
+  background: rgba(24, 33, 29, 0.97);
+  box-shadow: 5px 0 26px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme="dark"] .admin-toolbar,
+:root[data-theme="dark"] .sidebar-footer {
+  border-color: var(--line);
+  background: #151e1b;
+}
+
+:root[data-theme="dark"] :is(
+  .summary-card,
+  .search-box,
+  .filter-tabs button.active,
+  .object-list-item:hover,
+  .object-list-item.focused,
+  .list-edit-button,
+  .data-migration-button,
+  .theme-toggle-button,
+  .detached-map-button,
+  .map-view-link-button,
+  .admin-login-button,
+  .admin-session,
+  .icon-button,
+  .toolbar-add-button,
+  .detached-map-header-actions button,
+  .map-tooltip-card,
+  .map-controls,
+  .map-layer-trigger,
+  .map-layer-menu,
+  .map-layer-option-check,
+  .frontline-editor-panel,
+  .frontline-segment-select select,
+  .route-builder-panel,
+  .placement-banner,
+  .detached-placement-banner,
+  .editor-panel,
+  .editor-form input:not([type="range"]),
+  .editor-form select,
+  .admin-form input,
+  .place-icon-grid button,
+  .editor-form .place-icon-upload,
+  .compass-preview,
+  .route-clear-button,
+  .danger-button,
+  .admin-modal,
+  .recovery-code-box button,
+  .empty-personnel,
+  .personnel-row,
+  .add-person-button,
+  .map-tooltip-card .personnel-tooltip-table td,
+  .workbook-header,
+  .sheet-structure-preview,
+  .fake-excel-tabs span.active,
+  .workbook-template-link,
+  .workbook-benefits > div,
+  .workbook-actions-card,
+  .workbook-footer,
+  .secondary-button
+) {
+  border-color: #35413b;
+  color: var(--ink-soft);
+  background: #1c2622;
+  box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="dark"] :is(
+  .data-migration-button,
+  .theme-toggle-button,
+  .detached-map-button,
+  .map-view-link-button,
+  .admin-login-button,
+  .icon-button,
+  .toolbar-add-button,
+  .detached-map-header-actions button
+):hover:not(:disabled) {
+  border-color: #52625a;
+  color: var(--ink);
+  background: #25312c;
+}
+
+:root[data-theme="dark"] :is(
+  .filter-tabs,
+  .object-list-heading small,
+  .logout-button,
+  .fake-excel-tabs,
+  .workbook-body,
+  .modal-intro,
+  .editor-position,
+  .linked-file-card,
+  .workbook-actions-card,
+  .sheet-structure-preview > div:nth-child(even)
+) {
+  background: #131c19;
+}
+
+:root[data-theme="dark"] :is(
+  .brand-copy strong,
+  .sidebar-heading h2,
+  .summary-card strong,
+  .filter-tabs button.active,
+  .list-item-copy strong,
+  .topbar h1,
+  .admin-session-copy strong,
+  .detached-map-title h1,
+  .detached-placement-banner strong,
+  .tooltip-title,
+  .map-layer-trigger strong,
+  .map-layer-menu-title strong,
+  .frontline-editor-heading strong,
+  .route-builder-copy strong,
+  .placement-banner strong,
+  .editor-header h2,
+  .field-label,
+  .admin-modal h2,
+  .workbook-header h2,
+  .workbook-intro h3,
+  .workbook-template-link strong,
+  .workbook-benefits strong,
+  .workbook-actions-card strong,
+  .linked-file-copy strong,
+  .personnel-editor-heading strong,
+  .place-icon-heading strong,
+  .vehicle-route-heading strong
+) {
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] :is(
+  .eyebrow,
+  .breadcrumb,
+  .summary-card small,
+  .object-list-heading,
+  .list-item-copy small,
+  .sidebar-footer small,
+  .detached-map-title p,
+  .detached-placement-banner small,
+  .tooltip-live,
+  .map-tooltip-card th,
+  .map-layer-trigger small,
+  .map-layer-menu-title span,
+  .map-layer-menu > button small,
+  .frontline-editor-heading small,
+  .route-builder-copy span,
+  .placement-banner small,
+  .editor-position,
+  .field-label small,
+  .place-icon-hint,
+  .modal-intro,
+  .workbook-header p,
+  .workbook-intro p,
+  .workbook-template-link span,
+  .workbook-benefits span,
+  .workbook-actions-card span,
+  .linked-file-copy small,
+  .workbook-footer,
+  .security-note
+) {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .filter-tabs button,
+:root[data-theme="dark"] .object-list-item,
+:root[data-theme="dark"] .map-layer-menu > button,
+:root[data-theme="dark"] .frontline-layer-toggle {
+  color: #aeb9b2;
+}
+
+:root[data-theme="dark"] .object-list-item:hover,
+:root[data-theme="dark"] .object-list-item.focused {
+  border-color: #344039;
+}
+
+:root[data-theme="dark"] .offline-indicator i {
+  border-color: #151e1b;
+}
+
+:root[data-theme="dark"] .theme-toggle-button svg {
+  color: #f1c36d;
+}
+
+:root[data-theme="dark"] .data-migration-button svg {
+  color: #85b79f;
+}
+
+:root[data-theme="dark"] .offline-badge,
+:root[data-theme="dark"] .detached-connection {
+  border-color: #35413b;
+  color: #aab6af;
+  background: #17211d;
+}
+
+:root[data-theme="dark"] .detached-map-button.active,
+:root[data-theme="dark"] .map-view-link-button.linked,
+:root[data-theme="dark"] .detached-map-header-actions .detached-view-link.linked {
+  border-color: #365f4d;
+  color: #8bc7a7;
+  background: #183025;
+}
+
+:root[data-theme="dark"] .map-view-link-button.independent,
+:root[data-theme="dark"] .detached-map-header-actions .detached-view-link.independent {
+  border-color: #4a4840;
+  color: #bbb5a7;
+  background: #292820;
+}
+
+:root[data-theme="dark"] .detached-connection.connected {
+  border-color: #355743;
+  color: #8cb9a0;
+  background: #172a20;
+}
+
+:root[data-theme="dark"] .detached-connection.disconnected {
+  border-color: #593b37;
+  color: #d59084;
+  background: #2b1e1c;
+}
+
+:root[data-theme="dark"] .toolbar-add-button.import > .toolbar-icon {
+  color: #8fc3a8;
+  background: #21382b;
+}
+
+:root[data-theme="dark"] .toolbar-add-button.active {
+  border-color: #6f8379;
+  color: #fff;
+  background: #3d5048;
+}
+
+:root[data-theme="dark"] .map-stage,
+:root[data-theme="dark"] .detached-map-stage {
+  background: #101714;
+}
+
+:root[data-theme="dark"] .map-wrap,
+:root[data-theme="dark"] .map-wrap:fullscreen,
+:root[data-theme="dark"] .company-map,
+:root[data-theme="dark"] .map-wrap:fullscreen::backdrop {
+  border-color: #34413b;
+  background: #111917;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025), 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="dark"] .company-map .offline-map-tiles {
+  filter: brightness(.49) contrast(1.24) saturate(.82);
+}
+
+:root[data-theme="dark"] .marker-caption,
+:root[data-theme="dark"] .marker-location {
+  border-color: rgba(142, 163, 153, 0.42);
+  color: #eef4ef;
+  background: rgba(22, 31, 28, 0.94);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-theme="dark"] .object-marker:hover .marker-proximity,
+:root[data-theme="dark"] .object-marker.is-focused .marker-proximity {
+  border-color: rgba(209, 225, 216, 0.22);
+  background: rgba(200, 220, 210, 0.08);
+  box-shadow: 0 0 0 7px rgba(200, 220, 210, 0.035);
+}
+
+:root[data-theme="dark"] .object-tooltip.leaflet-tooltip::before {
+  border-top-color: #1c2622;
+}
+
+:root[data-theme="dark"] .object-popup .leaflet-popup-tip {
+  background: #1c2622;
+  box-shadow: 3px 3px 7px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-theme="dark"] .object-popup a.leaflet-popup-close-button {
+  color: #aab6af;
+  background: #29332f;
+}
+
+:root[data-theme="dark"] .map-tooltip-card tr,
+:root[data-theme="dark"] .personnel-tooltip-table tr,
+:root[data-theme="dark"] .sheet-structure-preview > div,
+:root[data-theme="dark"] .workbook-footer,
+:root[data-theme="dark"] .map-layer-menu-title,
+:root[data-theme="dark"] .frontline-layer-section {
+  border-color: #344039;
+}
+
+:root[data-theme="dark"] .map-tooltip-card td {
+  color: #c8d2cc;
+}
+
+:root[data-theme="dark"] .map-controls,
+:root[data-theme="dark"] .map-layer-trigger,
+:root[data-theme="dark"] .map-layer-menu,
+:root[data-theme="dark"] .map-legend {
+  border-color: rgba(70, 86, 78, 0.96);
+  color: #bec8c2;
+  background: rgba(25, 35, 31, 0.94);
+  box-shadow: 0 9px 26px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-theme="dark"] .map-controls button {
+  border-color: #35413b;
+  color: #bdc8c1;
+}
+
+:root[data-theme="dark"] .map-controls button:hover,
+:root[data-theme="dark"] .map-layer-trigger:hover,
+:root[data-theme="dark"] .map-layer-menu > button:hover {
+  color: #f0f4f1;
+  background: #29352f;
+}
+
+:root[data-theme="dark"] .map-layer-menu > button.selected {
+  color: #9ad0b4;
+  background: #1d3428;
+}
+
+:root[data-theme="dark"] .frontline-layer-toggle:hover:not(:disabled),
+:root[data-theme="dark"] .frontline-layer-toggle.selected {
+  color: #ef9ba3;
+  background: #371f23;
+}
+
+:root[data-theme="dark"] .frontline-layer-actions button,
+:root[data-theme="dark"] .frontline-editor-actions button {
+  border-color: #543b3d;
+  color: #d9a0a4;
+  background: #2b2021;
+}
+
+:root[data-theme="dark"] .frontline-layer-actions .frontline-reset-button,
+:root[data-theme="dark"] .frontline-editor-actions .frontline-cancel {
+  border-color: #3e4b44;
+  color: #aab5ae;
+  background: #202a26;
+}
+
+:root[data-theme="dark"] .route-builder-actions button,
+:root[data-theme="dark"] .vehicle-route-actions button,
+:root[data-theme="dark"] .editor-actions button:not(.primary-button) {
+  border-color: #3c4a43;
+  color: #b8c4bd;
+  background: #222d28;
+}
+
+:root[data-theme="dark"] .editor-panel,
+:root[data-theme="dark"] .admin-modal,
+:root[data-theme="dark"] .workbook-modal {
+  border-color: #3a4640;
+  color: var(--ink-soft);
+  background: #19231f;
+  box-shadow: var(--shadow-lg);
+}
+
+:root[data-theme="dark"] :is(
+  .editor-form input:not([type="range"]),
+  .editor-form select,
+  .admin-form input,
+  .recovery-code-input,
+  .personnel-inputs input,
+  .speed-input-wrap input
+) {
+  border-color: #3a4740;
+  color: #e4ebe6;
+  background: #111a17;
+}
+
+:root[data-theme="dark"] input::placeholder {
+  color: #657169;
+}
+
+:root[data-theme="dark"] .place-icon-grid button.selected {
+  border-color: #9d5b43;
+  background: #35231d;
+}
+
+:root[data-theme="dark"] .personnel-row > button,
+:root[data-theme="dark"] .route-clear-button:hover,
+:root[data-theme="dark"] .danger-button:hover {
+  border-color: #613c38;
+  color: #ed9488;
+  background: #321f1d;
+}
+
+:root[data-theme="dark"] .form-error,
+:root[data-theme="dark"] .workbook-error {
+  border-color: #653d37;
+  color: #eea094;
+  background: #301e1b;
+}
+
+:root[data-theme="dark"] .browser-support-warning,
+:root[data-theme="dark"] .recovery-warning {
+  border-color: #69553a;
+  color: #e5c486;
+  background: #302819;
+}
+
+:root[data-theme="dark"] .workbook-backdrop,
+:root[data-theme="dark"] .modal-backdrop {
+  background: rgba(4, 8, 6, 0.72);
+  backdrop-filter: blur(7px);
+}
+
+:root[data-theme="dark"] .workbook-header,
+:root[data-theme="dark"] .workbook-footer {
+  background: #1c2622;
+}
+
+:root[data-theme="dark"] .fake-excel-grid > *,
+:root[data-theme="dark"] .sheet-structure-preview > div {
+  border-color: #344039;
+  color: #aeb9b2;
+  background: #17201d;
+}
+
+:root[data-theme="dark"] .fake-excel-grid > *:nth-child(even) {
+  background: #1d2823;
+}
+
+:root[data-theme="dark"] :is(
+  .placement-banner > button,
+  .place-icon-editor,
+  .heading-control,
+  .vehicle-route-card,
+  .vehicle-route-card.has-route,
+  .vehicle-route-card.is-building,
+  .recovery-code-box,
+  .legacy-recovery-note,
+  .excel-editor-link,
+  .personnel-editor,
+  .personnel-editor-heading > small,
+  .personnel-index,
+  .map-tooltip-card .personnel-tooltip-table th,
+  .empty-tooltip-personnel,
+  .tooltip-edit-button,
+  .workbook-link-graphic,
+  .fake-excel-grid .column-letter,
+  .sheet-structure-preview > p,
+  .workbook-template-link a,
+  .refresh-workbook-button,
+  .workbook-error > button
+) {
+  border-color: #34413a;
+  color: #afbbb4;
+  background: #202b26;
+}
+
+:root[data-theme="dark"] :is(
+  .placement-banner > button,
+  .tooltip-edit-button,
+  .workbook-template-link a,
+  .refresh-workbook-button,
+  .workbook-error > button
+):hover:not(:disabled) {
+  color: #edf3ef;
+  background: #2a3731;
+}
+
+:root[data-theme="dark"] .toolbar-add-button.import.connected {
+  border-color: #385c49;
+  color: #91c5aa;
+  background: #1a3025;
+}
+
+:root[data-theme="dark"] .toolbar-add-button.import.has-error {
+  border-color: #6a403a;
+  color: #e89b8f;
+  background: #321f1c;
+}
+
+:root[data-theme="dark"] .toolbar-add-button.import.has-error > .toolbar-icon {
+  color: #efa394;
+  background: #492821;
+}
+
+:root[data-theme="dark"] .vehicle-route-heading > span,
+:root[data-theme="dark"] .workbook-emblem,
+:root[data-theme="dark"] .workbook-link-graphic {
+  color: #8bb8a4;
+  background: #1d342a;
+}
+
+:root[data-theme="dark"] .modal-emblem {
+  color: #91bea8;
+  background: #1e342a;
+}
+
+:root[data-theme="dark"] .route-build-button {
+  border-color: #2486a2;
+  color: #fff;
+  background: #176f89;
+}
+
+:root[data-theme="dark"] .route-motion-button {
+  border-color: #3e6553;
+  color: #9bd0b2;
+  background: #1b3428;
+}
+
+:root[data-theme="dark"] :is(
+  .recovery-code-box code,
+  .excel-editor-link strong,
+  .empty-personnel strong,
+  .personnel-editor-heading strong
+) {
+  color: #cbd7d0;
+}
+
+:root[data-theme="dark"] .personnel-tooltip-scroll::-webkit-scrollbar-track {
+  background: #17201d;
+}
+
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #445149;
+}
+
 /* Responsive */
+@media (max-width: 1360px) {
+  .data-migration-button,
+  .theme-toggle-button {
+    width: 36px;
+    padding: 0;
+  }
+
+  .data-migration-button span,
+  .theme-toggle-button span {
+    display: none;
+  }
+
+  .data-migration-button svg,
+  .theme-toggle-button svg {
+    margin: 0 !important;
+  }
+}
+
 @media (max-width: 1120px) {
   .sidebar {
     flex-basis: 314px;
@@ -4502,6 +5120,30 @@ button:disabled {
   }
 
   .admin-toolbar-status small {
+    display: none;
+  }
+
+  .detached-map-button,
+  .map-view-link-button,
+  .offline-badge {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .detached-map-button span,
+  .map-view-link-button span,
+  .offline-badge span {
+    display: none;
+  }
+
+  .detached-map-button svg,
+  .map-view-link-button svg,
+  .offline-badge svg {
+    margin: 0;
+  }
+
+  .detached-map-button.active > i {
     display: none;
   }
 }

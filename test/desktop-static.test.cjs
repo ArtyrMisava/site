@@ -18,7 +18,7 @@ test('настольная оболочка использует изолиро�
   const invoked = [...preload.matchAll(/ipcRenderer\.invoke\('([^']+)'/g)].map((match) => match[1]).sort();
   const handled = [...main.matchAll(/ipcMain\.handle\('([^']+)'/g)].map((match) => match[1]).sort();
 
-  assert.deepEqual(invoked, ['dus:excel:pick', 'dus:excel:read', 'dus:excel:write']);
+  assert.deepEqual(invoked, ['dus:data:migrate', 'dus:excel:pick', 'dus:excel:read', 'dus:excel:write']);
   assert.deepEqual(handled, invoked);
   assert.match(main, /contextIsolation:\s*true/);
   assert.match(main, /nodeIntegration:\s*false/);

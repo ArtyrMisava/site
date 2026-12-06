@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import L from 'leaflet';
 import { useMap } from 'react-leaflet';
+import { COLOR_THEME_EVENT } from '../colorTheme';
 import { MAP_HEIGHT } from '../data';
 import { labelZoomForMode, type MapLayerMode } from '../mapLayers';
 import {
@@ -130,7 +131,7 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       const size = map.getSize();
       const width = size.x + VIEW_PADDING * 2;
       const height = size.y + VIEW_PADDING * 2;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(window.devicePixelRatio || 1, 2.5);
       const topLeft = map.containerPointToLayerPoint([-VIEW_PADDING, -VIEW_PADDING]);
       L.DomUtil.setPosition(canvas, topLeft);
       const pixelWidth = Math.round(width * ratio);
@@ -146,6 +147,36 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       context.clearRect(0, 0, width, height);
       context.lineJoin = 'round';
       context.textBaseline = 'middle';
+      const darkTheme = document.documentElement.dataset.theme === 'dark';
+      const palette = darkTheme
+        ? {
+            capitalDot: '#ff8a72',
+            majorDot: '#8bc2ca',
+            placeDot: '#a5b7b9',
+            dotStroke: 'rgba(18,25,24,.96)',
+            textStroke: 'rgba(20,27,26,.96)',
+            capitalText: '#fff2ea',
+            majorText: '#e6f1f0',
+            placeText: '#d2ddda',
+            countryStroke: 'rgba(21,28,27,.9)',
+            regionStroke: 'rgba(20,27,26,.9)',
+            countryText: 'rgba(218,228,222,.84)',
+            regionText: 'rgba(196,211,203,.82)',
+          }
+        : {
+            capitalDot: '#b94d45',
+            majorDot: '#496b76',
+            placeDot: '#70858a',
+            dotStroke: 'rgba(255,255,255,.98)',
+            textStroke: 'rgba(255,255,255,.98)',
+            capitalText: '#30393c',
+            majorText: '#334b52',
+            placeText: '#485c61',
+            countryStroke: 'rgba(250,249,244,.94)',
+            regionStroke: 'rgba(255,255,255,.92)',
+            countryText: 'rgba(66,83,87,.84)',
+            regionText: 'rgba(77,92,88,.82)',
+          };
 
       const mapZoom = map.getZoom();
       const labelZoom = labelZoomForMode(mode, mapZoom);
@@ -184,22 +215,22 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
         const mediumPlace = label.kind === 'place'
           && ((label.population ?? 0) >= 10_000 || (label.rank ?? 10) <= 6);
         const font = label.kind === 'country'
-          ? '650 12px "Segoe UI", Arial, sans-serif'
+          ? '650 12.5px "Segoe UI", Arial, sans-serif'
           : label.kind === 'region'
-            ? '600 10.5px "Segoe UI", Arial, sans-serif'
+            ? '600 11px "Segoe UI", Arial, sans-serif'
             : majorPlace
-              ? `${label.capital ? 700 : 650} ${label.capital ? 12 : 11.5}px "Segoe UI", Arial, sans-serif`
+              ? `${label.capital ? 700 : 650} ${label.capital ? 12.5 : 12}px "Segoe UI", Arial, sans-serif`
               : mediumPlace
-                ? '600 10.5px "Segoe UI", Arial, sans-serif'
-                : '500 10px "Segoe UI", Arial, sans-serif';
+                ? '600 11px "Segoe UI", Arial, sans-serif'
+                : '500 10.5px "Segoe UI", Arial, sans-serif';
         const value = label.kind === 'country' ? label.name.toLocaleUpperCase('ru') : label.name;
         const averageCharacterWidth = label.kind === 'country'
-          ? 6.8
+          ? 7.1
           : label.kind === 'region'
-            ? 5.8
+            ? 6
             : majorPlace
-              ? 6.1
-              : mediumPlace ? 5.6 : 5.2;
+              ? 6.4
+              : mediumPlace ? 5.9 : 5.5;
         const textWidth = value.length * averageCharacterWidth;
         const dotOffset = label.kind === 'place' ? 6.5 : 0;
         const halfHeight = majorPlace || label.kind !== 'place' ? 9 : 8;
@@ -229,23 +260,27 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
             || (label.rank ?? 10) <= 3;
           context.beginPath();
           context.arc(point.x, point.y, label.capital ? 3 : majorPlace ? 2.25 : 1.65, 0, Math.PI * 2);
-          context.fillStyle = label.capital ? '#b94d45' : majorPlace ? '#496b76' : '#70858a';
+          context.fillStyle = label.capital
+            ? palette.capitalDot
+            : majorPlace ? palette.majorDot : palette.placeDot;
           context.fill();
           context.lineWidth = majorPlace ? 1.25 : 1;
-          context.strokeStyle = 'rgba(255,255,255,.96)';
+          context.strokeStyle = palette.dotStroke;
           context.stroke();
           context.textAlign = 'left';
-          context.lineWidth = majorPlace ? 3.2 : 2.8;
-          context.strokeStyle = 'rgba(255,255,255,.96)';
+          context.lineWidth = majorPlace ? 3.4 : 3;
+          context.strokeStyle = palette.textStroke;
           context.strokeText(label.name, point.x + 6.5, point.y);
-          context.fillStyle = label.capital ? '#353d40' : majorPlace ? '#374b51' : '#4d5e62';
+          context.fillStyle = label.capital
+            ? palette.capitalText
+            : majorPlace ? palette.majorText : palette.placeText;
           context.fillText(label.name, point.x + 6.5, point.y);
         } else {
           context.textAlign = 'center';
-          context.lineWidth = label.kind === 'country' ? 4 : 3;
-          context.strokeStyle = label.kind === 'country' ? 'rgba(248,247,241,.9)' : 'rgba(255,255,255,.88)';
+          context.lineWidth = label.kind === 'country' ? 4.2 : 3.2;
+          context.strokeStyle = label.kind === 'country' ? palette.countryStroke : palette.regionStroke;
           context.strokeText(label.name, point.x, point.y);
-          context.fillStyle = label.kind === 'country' ? 'rgba(76,92,95,.72)' : 'rgba(91,102,100,.72)';
+          context.fillStyle = label.kind === 'country' ? palette.countryText : palette.regionText;
           context.fillText(label.name, point.x, point.y);
         }
       }
@@ -266,10 +301,12 @@ export function MapLabelsLayer({ mode }: { mode: MapLayerMode }) {
       if (!frame) frame = window.requestAnimationFrame(render);
     };
     map.on('zoom zoomend moveend resize viewreset', scheduleRender);
+    window.addEventListener(COLOR_THEME_EVENT, scheduleRender);
     render();
 
     return () => {
       map.off('zoom zoomend moveend resize viewreset', scheduleRender);
+      window.removeEventListener(COLOR_THEME_EVENT, scheduleRender);
       if (frame) window.cancelAnimationFrame(frame);
       canvas.remove();
     };

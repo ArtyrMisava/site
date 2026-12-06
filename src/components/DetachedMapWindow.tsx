@@ -12,6 +12,7 @@ import {
 } from '../mapWindowSync';
 import type { MapItem } from '../types';
 import { MapView } from './MapView';
+import { ThemeToggle } from './ThemeToggle';
 
 function initialMapState(): DetachedMapState {
   return {
@@ -210,6 +211,7 @@ export function DetachedMapWindow() {
           <button type="button" onClick={focusController} disabled={!connected}>
             <ExternalLink size={16} /> К управлению
           </button>
+          <ThemeToggle />
           <button className="detached-close-button" type="button" onClick={() => window.close()} aria-label="Закрыть отдельную карту">
             <X size={18} />
           </button>

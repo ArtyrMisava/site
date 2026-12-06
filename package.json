@@ -13,7 +13,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.cjs",
-    "desktop:check": "node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check server/dus-server.cjs && node --check scripts/prepare-portable-npm.cjs && tsc --noEmit && node --test test/*.test.cjs",
+    "desktop:check": "node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/data-migration.cjs && node --check server/dus-server.cjs && node --check scripts/prepare-portable-npm.cjs && tsc --noEmit && node --test test/*.test.cjs",
     "desktop:dev": "tsc --noEmit && vite build && electron .",
     "desktop:pack:dir": "tsc --noEmit && vite build && electron-builder --dir",
     "desktop:pack:win": "tsc --noEmit && vite build && electron-builder --win portable --x64"

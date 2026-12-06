@@ -99,7 +99,7 @@ for (let zoom = 0; zoom <= MAX_NATIVE_ZOOM; zoom += 1) {
       await sharp(tile, {
         raw: { width: TILE_SIZE, height: TILE_SIZE, channels: info.channels },
       })
-        .webp({ quality: 88, alphaQuality: 100, smartSubsample: true, effort: 4 })
+        .webp({ quality: 94, alphaQuality: 100, smartSubsample: true, effort: 5 })
         .toFile(join(tileDirectory, `${job.y}.webp`));
       completed += 1;
       tileCount += 1;
