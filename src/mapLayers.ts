@@ -26,7 +26,7 @@ export const MAP_BASE_LAYER_OPTIONS: Array<{
   description: string;
 }> = [
   { id: 'scheme', label: 'Схема', description: 'Дороги, границы и водоёмы' },
-  { id: 'satellite', label: 'Спутник NASA', description: 'Локальный спутниковый обзор' },
+  { id: 'satellite', label: 'Спутник', description: 'Локальный спутниковый обзор' },
 ];
 
 export function normalizeMapLayerMode(value: unknown): MapLayerMode {
