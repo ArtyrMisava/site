@@ -1,12 +1,14 @@
 const STORAGE_ENDPOINT = '/api/dus-storage';
 
-const PERSISTED_KEYS = [
+export const PERSISTED_KEYS = [
   'lokus-admin-credentials-v1',
   'lokus-map-items-v1',
   'dus-map-coordinate-version',
   'dus-map-view-link-v1',
   'dus-map-layer-mode-v1',
+  'dus-map-base-layer-v1',
   'dus-frontline-layer-v1',
+  'dus-color-theme-v1',
 ] as const;
 
 interface StorageResponse {
@@ -18,6 +20,7 @@ let folderStorageAvailable = false;
 let persistenceTimer = 0;
 let persistenceInFlight = false;
 let persistenceQueued = false;
+let persistenceSuspended = false;
 
 function currentEntries(): Record<string, string> {
   const entries: Record<string, string> = {};
@@ -28,8 +31,12 @@ function currentEntries(): Record<string, string> {
   return entries;
 }
 
+export function persistentEntriesSnapshot(): Record<string, string> {
+  return currentEntries();
+}
+
 async function writeFolderState(keepalive = false): Promise<void> {
-  if (!folderStorageAvailable) return;
+  if (!folderStorageAvailable || persistenceSuspended) return;
   if (persistenceInFlight) {
     persistenceQueued = true;
     return;
@@ -46,7 +53,7 @@ async function writeFolderState(keepalive = false): Promise<void> {
     });
     if (!response.ok) throw new Error(`Storage write failed: ${response.status}`);
   } catch (error) {
-    console.error('Не удалось сохранить данные ДУС в папке сайта.', error);
+    console.error('Не удалось сохранить данные в папке ДУС.', error);
   } finally {
     persistenceInFlight = false;
     if (persistenceQueued) {
@@ -57,7 +64,7 @@ async function writeFolderState(keepalive = false): Promise<void> {
 }
 
 export function scheduleFolderPersistence(): void {
-  if (!folderStorageAvailable || persistenceTimer) return;
+  if (!folderStorageAvailable || persistenceSuspended || persistenceTimer) return;
   persistenceTimer = window.setTimeout(() => {
     persistenceTimer = 0;
     void writeFolderState();
@@ -76,6 +83,23 @@ export function removePersistentItem(key: string): void {
 
 export function isFolderStorageAvailable(): boolean {
   return folderStorageAvailable;
+}
+
+export async function suspendFolderPersistence(): Promise<void> {
+  persistenceSuspended = true;
+  persistenceQueued = false;
+  if (persistenceTimer) {
+    window.clearTimeout(persistenceTimer);
+    persistenceTimer = 0;
+  }
+  while (persistenceInFlight) {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 15));
+  }
+}
+
+export function resumeFolderPersistence(): void {
+  persistenceSuspended = false;
+  scheduleFolderPersistence();
 }
 
 /**
@@ -114,7 +138,7 @@ export async function initializeSiteStorage(): Promise<void> {
     await writeFolderState();
 
     const flushBeforeClose = () => {
-      if (!folderStorageAvailable) return;
+      if (!folderStorageAvailable || persistenceSuspended) return;
       if (persistenceTimer) {
         window.clearTimeout(persistenceTimer);
         persistenceTimer = 0;
